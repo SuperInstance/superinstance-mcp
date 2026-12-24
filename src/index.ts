@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * SuperInstance MCP Server
  * 
@@ -578,7 +579,7 @@ function handleEcosystemStats() {
 const server = new Server(
   {
     name: 'superinstance-mcp',
-    version: '0.1.0',
+    version: '0.1.3',
   },
   {
     capabilities: {
