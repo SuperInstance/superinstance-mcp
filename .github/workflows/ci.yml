@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# The repository's default workflow token is read-only (
+# gh api repos/SuperInstance/superinstance-mcp/actions/permissions/workflow
+# reports default_workflow_permissions: read). This workflow only reads the
+# tree and runs a test, so it says so.
+permissions:
+  contents: read
+
+jobs:
+  publish-guard:
+    name: Publish guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # This is the test that would have caught 0.1.1 and 0.1.2 shipping a
+      # tarball with no dist/ in it -- a package whose "bin" and "main" both
+      # pointed at a file that was not in the tarball, so that
+      # `npx -y superinstance-mcp` died with exit code 127.
+      - name: Guard the published tarball
+        run: npm test

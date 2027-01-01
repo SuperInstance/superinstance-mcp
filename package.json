@@ -5,13 +5,14 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "superinstance-mcp": "./dist/index.js"
+    "superinstance-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0"
