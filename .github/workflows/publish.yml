@@ -60,7 +60,7 @@ jobs:
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           escaped=$(echo "$name" | sed 's|/|%2F|')
-          code=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/$escaped/$version")
+          code=$(curl -s -H "User-Agent: superinstance-fleet/1.0" -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/$escaped/$version")
           if [ "$code" = "200" ]; then
             echo "$name $version is already on npm; not publishing again."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -70,6 +70,16 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      # The guard. 0.1.1 and 0.1.2 were published with a tarball that had no
+      # dist/ in it, so the published "bin" pointed at a file that was not
+      # shipped and `npx -y superinstance-mcp` died with exit code 127. This
+      # step packs the package the way the publish below will and fails the
+      # run before anything is pushed to the registry if the tarball would
+      # ship without the file the bin entry points at.
+      - name: Guard the published tarball
+        if: steps.token.outputs.skip != 'true' && steps.published.outputs.skip != 'true'
+        run: npm test
 
       - name: Publish to npm
         if: steps.token.outputs.skip != 'true' && steps.published.outputs.skip != 'true'
